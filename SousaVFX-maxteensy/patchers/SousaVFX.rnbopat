@@ -4483,9 +4483,9 @@
                     "outlettype": [ "" ],
                     "patching_rect": [ 2086.0, 1538.0, 100.0, 23.0 ],
                     "rnbo_classname": "scale",
-                    "rnbo_serial": 1,
+                    "rnbo_serial": 5,
                     "rnbo_uniqueid": "scale_obj-503",
-                    "text": "scale -1 1 53 250"
+                    "text": "scale -1 1 63 220"
                 }
             },
             {

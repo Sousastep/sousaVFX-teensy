@@ -9,7 +9,7 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 0.0, 53.0, 2560.0, 1387.0 ],
+        "rect": [ 0.0, 53.0, 521.0, 616.0 ],
         "bglocked": 1,
         "openinpresentation": 1,
         "toolbarvisible": 0,
