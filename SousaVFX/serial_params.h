@@ -7,11 +7,13 @@
 // resyncs on the next 0x00 and the partial frame fails the length check.
 // https://en.wikipedia.org/wiki/Consistent_Overhead_Byte_Stuffing
 //
-// The last five params are the palette knobs, all 0..255 (see palette_blend.h):
-//   hueBase 0..255 -> 0..255/256 turns, hueSpan 0..255 -> 0..1 turn,
-//   lightness -> L 0..1, lightSwing -> L swing 0..1 peak to peak, chroma -> 0..maxChroma
-// Chroma above ~0.32 is out of the LEDs' gamut and gets mapped back in.
-constexpr float maxChroma = 0.4f;
+// The last five params are the palette knobs, all 0..255 in FastLED's rainbow
+// HSV (see palette_blend.h):
+//   hueBase   -> FastLED hue: 0 red, 64 yellow, 96 green, 160 blue, 192 purple
+//   hueSpan   -> how far the hue sweeps across the palette, 255 = a full turn
+//   volume    -> HSV value; FastLED squares it, so 128 is about 25% output
+//   volumeSwing -> value swing across the palette, peak to peak
+//   saturation -> HSV saturation, 255 = fully saturated
 
 struct VFXParams {
   uint8_t brightness = 80;
@@ -30,9 +32,9 @@ struct VFXParams {
   // Boot palette until the sender has one: a bright full-circle rainbow.
   uint8_t hueBase = 0;
   uint8_t hueSpan = 255;
-  uint8_t lightness = 200;
-  uint8_t lightSwing = 60;
-  uint8_t chroma = 140;
+  uint8_t volume = 230;
+  uint8_t volumeSwing = 50;
+  uint8_t saturation = 240;
 } params;
 
 const uint8_t sizeofparams = sizeof(VFXParams);

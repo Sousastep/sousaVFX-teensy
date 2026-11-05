@@ -13,10 +13,9 @@
 // Each module may use anything from the modules included above it.
 #include "coordinate_maps.h"  // LED buffer, wiring -> fibonacci index, coordinate maps
 #include "easing.h"           // clamp, lerp, smootherstep + LUT
-#include "oklch.h"            // OKLCH color type and conversion to CRGB
 #include "serial_params.h"    // VFXParams and serial receive
 #include "led_output.h"       // OctoWS2811 setup, power limit, and display
-#include "palette_blend.h"    // palette generation from OKLCH knobs and crossfade
+#include "palette_blend.h"    // palette generation from rainbow HSV knobs and crossfade
 #include "patterns.h"         // pattern functions and pattern list
 #include "pinwheel_mask.h"    // pinwheel division / radius mask
 

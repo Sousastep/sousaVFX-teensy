@@ -34,14 +34,16 @@ struct VFXParams {
   uint8_t pattern = 0;
   uint8_t gradientOffset = 0;
   uint8_t maskType = 0;
-  uint8_t stopCount = 3;
-  uint8_t stops[maxPaletteStops][4] = {
-      {0, 220, 120, 103},
-      {127, 200, 90, 150},
-      {255, 150, 150, 210},
-  };
+  // Palette knobs, in FastLED's rainbow HSV
+  uint8_t hueBase = 0;
+  uint8_t hueSpan = 255;
+  uint8_t volume = 230;
+  uint8_t volumeSwing = 50;
+  uint8_t saturation = 240;
 } params;
 ```
+
+The Teensy generates a 16-entry palette from the five palette knobs: the hue sweeps `hueSpan` from `hueBase` while the value swings by `volumeSwing` around `volume`. Colors come from FastLED's [rainbow HSV](https://github.com/FastLED/FastLED/wiki/FastLED-HSV-Colors) map, which keeps yellow bright, and changes to the knobs fade smoothly.
 
 These parameter values are provided by `SousaVFX.rnbopat`, which handles the presets, envelopes, modulation, and auto-switching logic. This logic is run by data from `SousaFX-rnbo.rnbopat`, which sends the following:
 
