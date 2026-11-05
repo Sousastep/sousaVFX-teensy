@@ -23,7 +23,7 @@
         "boxes": [
             {
                 "box": {
-                    "args": [ "chroma" ],
+                    "args": [ "saturation" ],
                     "bgmode": 0,
                     "border": 0,
                     "clickthrough": 0,
@@ -46,7 +46,7 @@
             },
             {
                 "box": {
-                    "args": [ "light swing" ],
+                    "args": [ "volume swing" ],
                     "bgmode": 0,
                     "border": 0,
                     "clickthrough": 0,
@@ -69,7 +69,7 @@
             },
             {
                 "box": {
-                    "args": [ "lightness" ],
+                    "args": [ "volume" ],
                     "bgmode": 0,
                     "border": 0,
                     "clickthrough": 0,
@@ -1595,8 +1595,8 @@
                     "numinlets": 19,
                     "numoutlets": 19,
                     "outlettype": [ "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "" ],
-                    "patching_rect": [ 1104.0, 516.5, 947.0, 22.0 ],
-                    "text": "route brightness radius divisionsHi divisionsLo width curve rotation fadeIn fadeOut peakPosition pattern gradientOffset maskType hueBase hueSpan lightness lightSwing chroma"
+                    "patching_rect": [ 1104.0, 516.5, 968.0, 22.0 ],
+                    "text": "route brightness radius divisionsHi divisionsLo width curve rotation fadeIn fadeOut peakPosition pattern gradientOffset maskType hueBase hueSpan volume volumeSwing saturation"
                 }
             },
             {
