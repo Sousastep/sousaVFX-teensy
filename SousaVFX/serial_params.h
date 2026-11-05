@@ -7,10 +7,15 @@
 // resyncs on the next 0x00 and the partial frame fails the length check.
 // https://en.wikipedia.org/wiki/Consistent_Overhead_Byte_Stuffing
 //
+// The last five params are the palette knobs, all 0..255 (see palette_blend.h):
+//   hueBase 0..255 -> 0..255/256 turns, hueSpan 0..255 -> 0..1 turn,
+//   lightness -> L 0..1, lightSwing -> L swing 0..1 peak to peak, chroma -> 0..maxChroma
+// Chroma above ~0.32 is out of the LEDs' gamut and gets mapped back in.
+constexpr float maxChroma = 0.4f;
+
 struct VFXParams {
   uint8_t brightness = 80;
   uint8_t radiusCutoff = 255;
-  uint8_t currentPaletteIndex = 0;
   uint8_t divisionHi = 3;
   uint8_t divisionLo = 0;
   uint8_t divisionWidth = 127;
@@ -22,6 +27,12 @@ struct VFXParams {
   uint8_t pattern = 0;
   uint8_t gradientOffset = 0;
   uint8_t maskType = 0;
+  // Boot palette until the sender has one: a bright full-circle rainbow.
+  uint8_t hueBase = 0;
+  uint8_t hueSpan = 255;
+  uint8_t lightness = 200;
+  uint8_t lightSwing = 60;
+  uint8_t chroma = 140;
 } params;
 
 const uint8_t sizeofparams = sizeof(VFXParams);
