@@ -8,9 +8,7 @@
 
 # :studio_microphone: Introduction
 
-This repository provides the code that creates the visual effects for Sousastep's LED sousaphone bell.
-
-It requires [SousaFX-rnbo](https://github.com/Sousastep/SousaFX-rnbo).
+This repo contains the visual effects for the LED bell.
 
 
 <a href="#helicopter-overview">![rainbow](./media/rainbow.png)</a>
@@ -23,20 +21,25 @@ The Teensy runs `SousaVFX.ino` to receive parameter values via USB, which can co
 
 ```cpp
 struct VFXParams {
-  uint8_t brightness;
-  uint8_t radiusCutoff;
-  uint8_t currentPaletteIndex;
-  uint8_t divisionHi;
-  uint8_t divisionLo;
-  uint8_t divisionWidth;
-  uint8_t divisionCurve;
-  uint8_t rotation;
-  uint8_t fadeIn;
-  uint8_t fadeOut;
-  uint8_t peakPos;
-  uint8_t pattern;
-  uint8_t gradientOffset;
-  uint8_t maskType;
+  uint8_t brightness = 80;
+  uint8_t radiusCutoff = 255;
+  uint8_t divisionHi = 3;
+  uint8_t divisionLo = 0;
+  uint8_t divisionWidth = 127;
+  uint8_t divisionCurve = 127;
+  uint8_t rotation = 0;
+  uint8_t fadeIn = 255;
+  uint8_t fadeOut = 255;
+  uint8_t peakPos = 127;
+  uint8_t pattern = 0;
+  uint8_t gradientOffset = 0;
+  uint8_t maskType = 0;
+  uint8_t stopCount = 3;
+  uint8_t stops[maxPaletteStops][4] = {
+      {0, 220, 120, 103},
+      {127, 200, 90, 150},
+      {255, 150, 150, 210},
+  };
 } params;
 ```
 
@@ -67,4 +70,15 @@ The FPS maxes out around 260.
 
 https://edu.sousastep.quest/content/tutorials/LED-sousa-bell.html#materials
 
-<a href="#">![rainbow](./media/rainbow.png)</a>
+
+<a href="#house_with_garden-repositories">![rainbow](./media/rainbow.png)</a>
+
+# :house_with_garden: Repositories
+
+- [SousaFX-rnbo](https://github.com/Sousastep/SousaFX-rnbo):                audio effects
+- [SousaFX-rnbo-docs](https://github.com/Sousastep/SousaFX-rnbo-docs):      documentation
+- [sousaFX-rpi-scripts](https://github.com/Sousastep/sousaFX-rpi-scripts):  raspberry pi scripts
+- [sousaVFX-teensy](https://github.com/Sousastep/sousaVFX-teensy):          visual effects
+- [SousaPlayback-rnbo](https://github.com/Sousastep/SousaPlayback-rnbo):    ableton project
+- [sousa_fx_generator](https://github.com/Sousastep/sousa_fx_generator):    rnbo codebox~ generator
+
