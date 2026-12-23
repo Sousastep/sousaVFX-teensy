@@ -44,9 +44,12 @@ void loop() {
     updatePaletteBlend(currentMicros);
 
     gradientOffsetInt = params.gradientOffset;
+    gradientOffset16 = (params.gradientOffset << 8) | params.gradientOffsetLo;
 
+    updateDivisionPhases();
     patterns[params.pattern]();
     applyPinwheelMask();
+    longestFrameMicros = max(longestFrameMicros, micros() - currentMicros);
     showLeds();
   }
 }

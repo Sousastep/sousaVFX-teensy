@@ -14,6 +14,12 @@
 //   volume    -> HSV value; FastLED squares it, so 128 is about 25% output
 //   volumeSwing -> value swing across the palette, peak to peak
 //   saturation -> HSV saturation, 255 = fully saturated
+//
+// rotationLo and gradientOffsetLo came later, so they sit at the end: 1/256ths
+// of a step of rotation and gradientOffset. With whole steps only, the two step
+// at different moments: one brightens an LED, a moment later the other dims it
+// again, which flickers at slow speeds. A sender that doesn't have them can
+// leave them out (18 bytes instead of 20), and they count as 0.
 
 struct VFXParams {
   uint8_t brightness = 80;
@@ -35,9 +41,12 @@ struct VFXParams {
   uint8_t volume = 230;
   uint8_t volumeSwing = 50;
   uint8_t saturation = 240;
+  uint8_t rotationLo = 0;
+  uint8_t gradientOffsetLo = 0;
 } params;
 
 const uint8_t sizeofparams = sizeof(VFXParams);
+const uint8_t sizeofparamsWithoutLo = sizeofparams - 2;
 constexpr float paramNorm = 1.0f / 255.0f;
 uint8_t receivedChars[sizeofparams];
 boolean newData = false;
@@ -72,6 +81,23 @@ size_t cobsDecode(const uint8_t *src, size_t srcLen, uint8_t *dst, size_t dstMax
   return writeIdx;
 }
 
+// The longest that drawing a frame took since the last question, without waiting for the LEDs.
+// It has to stay under frameInterval.
+uint32_t longestFrameMicros = 0;
+
+// A sender can ask what this firmware understands, with a frame of the single byte '?'.
+// Firmware from before the Lo params ignores the question.
+void answerQuestion() {
+  char answer[40];
+  int length = sniprintf(answer, sizeof(answer), "SousaVFX %u %lu\n", sizeofparams, (unsigned long)longestFrameMicros);
+  // Never wait for a sender that doesn't read.
+  if (Serial.availableForWrite() >= length) {
+    Serial.write(answer, length);
+    Serial.send_now();
+  }
+  longestFrameMicros = 0;
+}
+
 void recvCOBSFrames() {
   static uint8_t encoded[maxEncodedLen];
   static size_t encodedLen = 0;
@@ -91,10 +117,15 @@ void recvCOBSFrames() {
     }
 
     // 0x00 ends a frame. Decode into a scratch buffer so a bad frame never
-    // touches receivedChars, and accept only exactly one VFXParams worth of data.
-    if (!overflowed && cobsDecode(encoded, encodedLen, decoded, sizeofparams) == sizeofparams) {
-      memcpy(receivedChars, decoded, sizeofparams);
+    // touches receivedChars, and accept only exactly one VFXParams worth of data,
+    // with or without the Lo params.
+    size_t length = overflowed ? 0 : cobsDecode(encoded, encodedLen, decoded, sizeofparams);
+    if (length == sizeofparams || length == sizeofparamsWithoutLo) {
+      memset(receivedChars, 0, sizeofparams);
+      memcpy(receivedChars, decoded, length);
       newData = true;
+    } else if (length == 1 && decoded[0] == '?') {
+      answerQuestion();
     }
     encodedLen = 0;
     overflowed = false;

@@ -1,7 +1,13 @@
 #pragma once
 
 uint8_t gradientOffsetInt = 0;
-uint8_t angleOffsets[NUM_LEDS];
+// gradientOffset with its Lo byte: 65536 would be once through the palette, back to 0.
+uint16_t gradientOffset16 = 0;
+// Where each LED is within its pinwheel division, see updateDivisionPhases().
+uint16_t divisionPhases[NUM_LEDS];
+// Where each LED is along the palette. The palette patterns only fill this in;
+// applyPinwheelMask() turns it into colors.
+uint16_t paletteIndexes[NUM_LEDS];
 
 void divisionPalette();
 void clockwisePalette();
@@ -34,6 +40,7 @@ SimplePatternList patterns = {
     rainbow, rainbowWithGlitter, confetti, sinelon, juggle, bpm};
 
 const uint8_t patternCount = ARRAY_SIZE(patterns);
+const uint8_t palettePatternCount = 13;  // the first ones, up to northWestPalette, fill in paletteIndexes
 uint8_t currentPatternIndex = 0;
 
 void nextPattern() {
@@ -48,7 +55,7 @@ void nextPattern() {
 
 void divisionPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt - angleOffsets[i]);
+    paletteIndexes[i] = gradientOffset16 - divisionPhases[i];
   }
 }
 
@@ -56,73 +63,73 @@ void divisionPalette() {
 
 void clockwisePalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt + angles[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 + (angles[swapindex[i]] << 8);
   }
 }
 
 void counterClockwisePalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt - angles[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 - (angles[swapindex[i]] << 8);
   }
 }
 
 void outwardPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt - radii[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 - (radii[swapindex[i]] << 8);
   }
 }
 
 void inwardPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt + radii[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 + (radii[swapindex[i]] << 8);
   }
 }
 
 void northPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt - coordsY[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 - (coordsY[swapindex[i]] << 8);
   }
 }
 
 void northEastPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt - (coordsX[swapindex[i]] + coordsY[swapindex[i]]));
+    paletteIndexes[i] = gradientOffset16 - ((coordsX[swapindex[i]] << 8) + (coordsY[swapindex[i]] << 8));
   }
 }
 
 void eastPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt - coordsX[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 - (coordsX[swapindex[i]] << 8);
   }
 }
 
 void southEastPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt - coordsX[swapindex[i]] + coordsY[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 - (coordsX[swapindex[i]] << 8) + (coordsY[swapindex[i]] << 8);
   }
 }
 
 void southPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt + coordsY[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 + (coordsY[swapindex[i]] << 8);
   }
 }
 
 void southWestPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt + coordsX[swapindex[i]] + coordsY[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 + (coordsX[swapindex[i]] << 8) + (coordsY[swapindex[i]] << 8);
   }
 }
 
 void westPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt + coordsX[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 + (coordsX[swapindex[i]] << 8);
   }
 }
 
 void northWestPalette() {
   for (uint16_t i = 0; i < NUM_LEDS; i++) {
-    leds[i] = ColorFromPalette(currentPalette, gradientOffsetInt + coordsX[swapindex[i]] - coordsY[swapindex[i]]);
+    paletteIndexes[i] = gradientOffset16 + (coordsX[swapindex[i]] << 8) - (coordsY[swapindex[i]] << 8);
   }
 }
 

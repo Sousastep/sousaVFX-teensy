@@ -37,14 +37,30 @@ float smootherstep(float edge0, float edge1, float x) {
   return smootherstep01((x - edge0) / (edge1 - edge0));
 }
 
-// Lookup table of smootherstep01 scaled to 0..255. The per-LED render loop
+// Lookup table of smootherstep01 scaled to 0..65535. The per-LED render loop
 // (Teensy 3.2 has no FPU — float math is software-emulated) does the easing
-// with one byte lookup + integer lerp instead of a float polynomial.
-uint8_t smootherstepLUT[256];
+// with a lookup + integer lerp instead of a float polynomial.
+uint16_t smootherstepLUT[257];
 
 void buildSmootherstepLUT() {
-  for (int i = 0; i < 256; i++) {
-    float t = i / 255.0f;
-    smootherstepLUT[i] = static_cast<uint8_t>(255.0f * smootherstep01(t) + 0.5f);
+  for (int i = 0; i < 257; i++) {
+    float t = i / 256.0f;
+    smootherstepLUT[i] = static_cast<uint16_t>(65535.0f * smootherstep01(t) + 0.5f);
   }
+}
+
+// smootherstep of 0..65535, as 0..65535
+inline uint32_t ease16(uint32_t x) {
+  uint32_t a = smootherstepLUT[x >> 8];
+  uint32_t b = smootherstepLUT[(x >> 8) + 1];
+  return a + (((b - a) * (x & 255)) >> 8);
+}
+
+// a * b, where 65535 stands for 1
+inline uint32_t mul16(uint32_t a, uint32_t b) {
+  return (a * b + a) >> 16;
+}
+
+inline uint32_t clampTo16(float x) {
+  return (x >= 65535.0f) ? 65535 : ((x <= 0.0f) ? 0 : static_cast<uint32_t>(x));
 }
